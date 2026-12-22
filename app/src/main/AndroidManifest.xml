@@ -29,8 +29,8 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
-                <data android:host="ottguild.online" />
-                <data android:host="www.ottguild.online" />
+                <data android:host="ottguild.free.je" />
+                <data android:host="https://ottguild.free.je" />
             </intent-filter>
         </activity>
         <activity
