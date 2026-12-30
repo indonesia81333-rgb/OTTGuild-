@@ -11,7 +11,7 @@ android {
     compileSdk = 36
     defaultConfig {
         applicationId = "online.ottguild.app"
-        minSdk = 24
+        minSdk = 29
         targetSdk = 36
         // Offset keeps release numbers above the earlier test builds
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toInt()?.plus(100) ?: 22
@@ -32,6 +32,7 @@ android {
     }
     buildTypes {
         release {
+            isDebuggable = false
             signingConfig = signingConfigs.getByName(
                 if (keystorePath != null) "permanent" else "debug")
             // Shrinks and obfuscates the app's own code; harder to reverse-engineer
