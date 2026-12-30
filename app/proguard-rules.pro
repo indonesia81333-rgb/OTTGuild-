@@ -12,10 +12,11 @@
 # Kotlin coroutines on Android
 -dontwarn kotlinx.coroutines.**
 
-# Harden release bytecode: flatten obfuscated classes and remove source/line metadata
+# Harden release bytecode: flatten obfuscated classes, overload names, and hide source/line metadata
 -repackageclasses ''
 -allowaccessmodification
--renamesourcefileattribute SourceFile
+-overloadaggressively
+-renamesourcefileattribute ""
 
 # Strip verbose, debug, and info log statements from release builds
 -assumenosideeffects class android.util.Log {
