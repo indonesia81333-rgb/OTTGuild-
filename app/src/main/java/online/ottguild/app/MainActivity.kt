@@ -15,9 +15,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
+import android.net.http.SslError
+import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
@@ -46,10 +49,13 @@ class MainActivity : AppCompatActivity() {
     private var failedUrl: String? = null
 
     @SuppressLint("SetJavaScriptEnabled")
+    @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!IntegrityGuard.enforce(this)) return
         // Block screenshots and screen recording
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        WebView.setWebContentsDebuggingEnabled(false)
 
         val root = FrameLayout(this)
         web = WebView(this)
@@ -94,9 +100,14 @@ class MainActivity : AppCompatActivity() {
 
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
+        web.settings.allowFileAccess = false
+        web.settings.allowContentAccess = false
+        web.settings.allowFileAccessFromFileURLs = false
+        web.settings.allowUniversalAccessFromFileURLs = false
+        web.settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         // Lightweight network engine: reuse cached responses per normal HTTP cache
         // rules instead of re-fetching everything on every navigation or refresh.
-        web.settings.cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
+        web.settings.cacheMode = WebSettings.LOAD_DEFAULT
 
         web.webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
@@ -121,6 +132,12 @@ class MainActivity : AppCompatActivity() {
                 hideSplashWhenReady()
             }
 
+            override fun onReceivedSslError(
+                view: WebView, handler: SslErrorHandler, error: SslError
+            ) {
+                handler.cancel()
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
                 val host = url.host ?: ""
@@ -139,7 +156,8 @@ class MainActivity : AppCompatActivity() {
                     PlayerActivity.open(this@MainActivity, url.toString())
                     return true
                 }
-                if (host == "ottguild.online" || host.endsWith(".ottguild.online")) return false
+                if (url.scheme == "https" &&
+                    (host == "ottguild.online" || host.endsWith(".ottguild.online"))) return false
                 if (request.hasGesture() && url.scheme in listOf("http", "https", "mailto", "tel")) {
                     try { startActivity(Intent(Intent.ACTION_VIEW, url)) }
                     catch (_: ActivityNotFoundException) {}
@@ -231,8 +249,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun isOurPage(address: String?): Boolean {
-        val host = address?.let { Uri.parse(it).host } ?: return false
-        return host == "ottguild.online" || host.endsWith(".ottguild.online")
+        val uri = address?.let { Uri.parse(it) } ?: return false
+        val host = uri.host ?: return false
+        return uri.scheme == "https" && (host == "ottguild.online" || host.endsWith(".ottguild.online"))
     }
 
     override fun onDestroy() {
@@ -247,6 +266,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (!IntegrityGuard.enforce(this)) return
         web.onResume()
         updater.resume()
     }

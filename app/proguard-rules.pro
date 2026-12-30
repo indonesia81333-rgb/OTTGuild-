@@ -12,6 +12,14 @@
 # Kotlin coroutines on Android
 -dontwarn kotlinx.coroutines.**
 
-# Keep line numbers in stack traces for crash reports, hide the source file name
--keepattributes SourceFile,LineNumberTable
+# Harden release bytecode: flatten obfuscated classes and remove source/line metadata
+-repackageclasses ''
+-allowaccessmodification
 -renamesourcefileattribute SourceFile
+
+# Strip verbose, debug, and info log statements from release builds
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+}

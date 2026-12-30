@@ -11,11 +11,11 @@ android {
     compileSdk = 36
     defaultConfig {
         applicationId = "online.ottguild.app"
-        minSdk = 24
+        minSdk = 29
         targetSdk = 36
         // Offset keeps release numbers above the earlier test builds
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toInt()?.plus(100) ?: 22
-        versionName = "2.11"
+        versionName = "2.12"
     }
     // Optional permanent key from environment variables; without it the debug key is used
     val keystorePath = System.getenv("KEYSTORE_FILE")
@@ -32,6 +32,7 @@ android {
     }
     buildTypes {
         release {
+            isDebuggable = false
             signingConfig = signingConfigs.getByName(
                 if (keystorePath != null) "permanent" else "debug")
             // Shrinks and obfuscates the app's own code; harder to reverse-engineer
@@ -57,7 +58,7 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:1.8.0")
     implementation("androidx.media3:media3-exoplayer-dash:1.8.0")
     implementation("androidx.media3:media3-ui:1.8.0")
-    implementation("com.onesignal:OneSignal:[5.11.0, 5.99.99]")
+    implementation("com.onesignal:OneSignal:5.11.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("androidx.appcompat:appcompat:1.7.1")

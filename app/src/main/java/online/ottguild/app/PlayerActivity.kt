@@ -50,6 +50,7 @@ class PlayerActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!IntegrityGuard.enforce(this)) return
         // Block screenshots and screen recording
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         position = savedInstanceState?.getLong("position") ?: 0L
@@ -89,17 +90,19 @@ class PlayerActivity : AppCompatActivity() {
         val address = intent.getStringExtra(URL) ?: return finish()
 
         // Lightweight network engine: short, explicit timeouts so a dead or slow
-        // server is detected quickly instead of hanging, and redirects across
-        // http/https (common on CDNs) are followed automatically.
+        // server is detected quickly instead of hanging, while blocking
+        // HTTPS -> HTTP downgrade redirects.
         val web = DefaultHttpDataSource.Factory()
             .setUserAgent(WebSettings.getDefaultUserAgent(this))
             .setDefaultRequestProperties(mapOf("Referer" to "https://ottguild.online/"))
             .setConnectTimeoutMs(12_000)
             .setReadTimeoutMs(12_000)
-            .setAllowCrossProtocolRedirects(true)
-        // Send each server only its own cookies, so signed-in links keep working
+            .setAllowCrossProtocolRedirects(false)
+        // Send each HTTPS server only its own cookies, so signed-in links keep working
         val withCookies = ResolvingDataSource.Factory(web) { spec ->
-            val cookie = CookieManager.getInstance().getCookie(spec.uri.toString())
+            val cookie = if (spec.uri.scheme.equals("https", ignoreCase = true)) {
+                CookieManager.getInstance().getCookie(spec.uri.toString())
+            } else null
             if (cookie == null) spec else spec.withAdditionalHeaders(mapOf("Cookie" to cookie))
         }
 
