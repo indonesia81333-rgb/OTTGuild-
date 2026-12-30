@@ -6,13 +6,13 @@ One APK for both phones/tablets and TVs.
 
 ## Download
 
-**[⬇ Download OTTGuild.apk](https://github.com/Mraprguild/OTTGuild-Android/releases/latest/download/OTTGuild.apk)**
+**[⬇ Download OTTGuild.apk](https://github.com/indonesia81333-rgb/OTTGuild-/releases/latest/download/OTTGuild.apk)**
 
-Requires Android 7.0 or newer.
+Requires Android 10 or newer.
 
 ## Releases
 
-One APK for Android phones, tablets and Android TV. See [all releases](https://github.com/Mraprguild/OTTGuild-Android/releases) for the current version.
+One APK for Android phones, tablets and Android TV. See [all releases](https://github.com/indonesia81333-rgb/OTTGuild-/releases) for the current version.
 
 ## Supported devices
 

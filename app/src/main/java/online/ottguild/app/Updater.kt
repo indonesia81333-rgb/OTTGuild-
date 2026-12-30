@@ -18,7 +18,7 @@ import org.json.JSONObject
 
 /** Checks GitHub releases and offers to download and install a newer APK. */
 class Updater(private val activity: Activity) {
-    private val repo = "Mraprguild/OTTGuild-Android"
+    private val repo = "indonesia81333-rgb/OTTGuild-"
     private var waitingForPermission: File? = null
 
     fun check() {
